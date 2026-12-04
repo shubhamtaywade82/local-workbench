@@ -18,6 +18,7 @@ import { EditorTabs } from "@/features/workbench/tabs/editor-tabs";
 import { EditorPane } from "@/features/workbench/editor/editor-pane";
 import { LiveEditor } from "@/features/workbench/live/live-editor";
 import { PreviewPane } from "@/features/workbench/preview/preview-pane";
+import { RailsFlowPanel } from "@/features/rails-flow/rails-flow-panel";
 import { DiagnosticsPanel } from "@/features/workbench/diagnostics/diagnostics-panel";
 import { AiAssistant } from "@/features/workbench/ai-assistant/ai-assistant";
 import { CommandPalette } from "@/features/workbench/command-palette/command-palette";
@@ -286,7 +287,8 @@ function DesktopLayout({
   editor: React.ReactNode;
 }) {
   const editorViewMode = useWorkbench((s) => s.editorViewMode);
-  const showPreview = previewVisible && editorViewMode !== "live";
+  const railsFlowVisible = useWorkbench((s) => s.railsFlowVisible);
+  const showPreview = (previewVisible || railsFlowVisible) && editorViewMode !== "live";
   return (
     <ResizablePanelGroup direction="horizontal" className="h-full w-full" autoSaveId="wb-desktop">
       {explorerVisible && (
@@ -303,8 +305,8 @@ function DesktopLayout({
       {showPreview && (
         <>
           <ResizableHandle />
-          <ResizablePanel defaultSize={aiVisible ? 20 : 26} minSize={14} order={3}>
-            <PreviewPane />
+          <ResizablePanel defaultSize={railsFlowVisible ? 40 : aiVisible ? 20 : 26} minSize={14} order={3}>
+            {railsFlowVisible ? <RailsFlowPanel /> : <PreviewPane />}
           </ResizablePanel>
         </>
       )}
@@ -322,7 +324,8 @@ function DesktopLayout({
 
 function TabletLayout({ explorerVisible, previewVisible, editor }: { explorerVisible: boolean; previewVisible: boolean; editor: React.ReactNode }) {
   const editorViewMode = useWorkbench((s) => s.editorViewMode);
-  const showPreview = previewVisible && editorViewMode !== "live";
+  const railsFlowVisible = useWorkbench((s) => s.railsFlowVisible);
+  const showPreview = (previewVisible || railsFlowVisible) && editorViewMode !== "live";
   return (
     <ResizablePanelGroup direction="horizontal" className="h-full w-full" autoSaveId="wb-tablet">
       {explorerVisible && (
@@ -339,8 +342,8 @@ function TabletLayout({ explorerVisible, previewVisible, editor }: { explorerVis
       {showPreview && (
         <>
           <ResizableHandle />
-          <ResizablePanel defaultSize={26} minSize={20} order={3}>
-            <PreviewPane />
+          <ResizablePanel defaultSize={railsFlowVisible ? 44 : 26} minSize={20} order={3}>
+            {railsFlowVisible ? <RailsFlowPanel /> : <PreviewPane />}
           </ResizablePanel>
         </>
       )}

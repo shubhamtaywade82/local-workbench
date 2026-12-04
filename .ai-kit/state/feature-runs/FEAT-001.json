@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "featureId": "FEAT-001",
+  "createdAt": "2026-12-04T06:43:25.842Z",
+  "updatedAt": "2026-12-04T06:57:26.351Z",
+  "tasks": {
+    "TASK-001": {
+      "taskId": "TASK-001",
+      "phase": "completed",
+      "records": [
+        {
+          "phase": "red",
+          "status": "failed",
+          "timestamp": "2026-12-04T06:46:03.211Z",
+          "evidence": "exit=1 classification=assertion — ined at <anonymous> (/home/nemesis/projects/developer-tools/local-workbench/src/lib/rails-flow/rails-flow.test.ts:88:62) (fail) rails-flow core services > caches graphs in node:sqlite and computes slices, paths, and impact [3.64ms] 0 pass 3 fail 3 expect() calls Ran 3 tests across 1 file. [120.00ms]",
+          "verification": {
+            "taskId": "TASK-001",
+            "command": [
+              "bun",
+              "test",
+              "src/lib/rails-flow/rails-flow.test.ts"
+            ],
+            "classification": "assertion",
+            "reason": "targeted test executed and failed at an assertion"
+          }
+        },
+        {
+          "phase": "green",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:47:25.912Z",
+          "evidence": "exit=0 classification=none — ss) rails-flow core services > blocks secrets, relative traversal, and symlink escapes in readRepositorySource [5.24ms] (pass) rails-flow core services > caches graphs in node:sqlite and computes slices, paths, and impact [31.39ms] 3 pass 0 fail 14 expect() calls Ran 3 tests across 1 file. [94.00ms]",
+          "verification": {
+            "taskId": "TASK-001",
+            "command": [
+              "bun",
+              "test",
+              "src/lib/rails-flow/rails-flow.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        },
+        {
+          "phase": "refactor",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:47:26.594Z",
+          "evidence": "exit=0 classification=none — s) rails-flow core services > blocks secrets, relative traversal, and symlink escapes in readRepositorySource [6.39ms] (pass) rails-flow core services > caches graphs in node:sqlite and computes slices, paths, and impact [41.36ms] 3 pass 0 fail 14 expect() calls Ran 3 tests across 1 file. [129.00ms]",
+          "verification": {
+            "taskId": "TASK-001",
+            "command": [
+              "bun",
+              "test",
+              "src/lib/rails-flow/rails-flow.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        }
+      ]
+    },
+    "TASK-003": {
+      "taskId": "TASK-003",
+      "phase": "completed",
+      "records": [
+        {
+          "phase": "red",
+          "status": "failed",
+          "timestamp": "2026-12-04T06:48:31.409Z",
+          "evidence": "exit=1 classification=assertion —  (/home/nemesis/projects/developer-tools/local-workbench/src/features/workbench/editor/editor-bridge.test.ts:37:46) (fail) ruby support and editor reveal bridge > tracks railsFlowVisible and pendingReveal in workbench store [0.14ms] 0 pass 3 fail 3 expect() calls Ran 3 tests across 1 file. [21.00ms]",
+          "verification": {
+            "taskId": "TASK-003",
+            "command": [
+              "bun",
+              "test",
+              "src/features/workbench/editor/editor-bridge.test.ts"
+            ],
+            "classification": "assertion",
+            "reason": "targeted test executed and failed at an assertion"
+          }
+        },
+        {
+          "phase": "green",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:49:17.323Z",
+          "evidence": "exit=0 classification=none — ] (pass) ruby support and editor reveal bridge > reveals requested line range via registered editor handle [0.15ms] (pass) ruby support and editor reveal bridge > tracks railsFlowVisible and pendingReveal in workbench store [0.20ms] 3 pass 0 fail 7 expect() calls Ran 3 tests across 1 file. [12.00ms]",
+          "verification": {
+            "taskId": "TASK-003",
+            "command": [
+              "bun",
+              "test",
+              "src/features/workbench/editor/editor-bridge.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        },
+        {
+          "phase": "refactor",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:49:17.882Z",
+          "evidence": "exit=0 classification=none — ] (pass) ruby support and editor reveal bridge > reveals requested line range via registered editor handle [0.11ms] (pass) ruby support and editor reveal bridge > tracks railsFlowVisible and pendingReveal in workbench store [0.18ms] 3 pass 0 fail 7 expect() calls Ran 3 tests across 1 file. [12.00ms]",
+          "verification": {
+            "taskId": "TASK-003",
+            "command": [
+              "bun",
+              "test",
+              "src/features/workbench/editor/editor-bridge.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        }
+      ]
+    },
+    "TASK-002": {
+      "taskId": "TASK-002",
+      "phase": "completed",
+      "records": [
+        {
+          "phase": "red",
+          "status": "failed",
+          "timestamp": "2026-12-04T06:49:57.404Z",
+          "evidence": "exit=1 classification=assertion — nonymous> (/home/nemesis/projects/developer-tools/local-workbench/src/app/api/rails-flow/routes.test.ts:54:28) (fail) /api/rails-flow routes > discovers Rails projects in scanDir, registers one, and blocks secret file reads [4.92ms] 0 pass 2 fail 2 expect() calls Ran 2 tests across 1 file. [50.00ms]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src/app/api/rails-flow/routes.test.ts"
+            ],
+            "classification": "assertion",
+            "reason": "targeted test executed and failed at an assertion"
+          }
+        },
+        {
+          "phase": "green",
+          "status": "failed",
+          "timestamp": "2026-12-04T06:50:40.743Z",
+          "evidence": "exit=1 classification=assertion — nymous> (/home/nemesis/projects/developer-tools/local-workbench/src/app/api/rails-flow/routes.test.ts:73:66) (fail) /api/rails-flow routes > discovers Rails projects in scanDir, registers one, and blocks secret file reads [57.34ms] 1 pass 1 fail 8 expect() calls Ran 2 tests across 1 file. [247.00ms]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src/app/api/rails-flow/routes.test.ts"
+            ],
+            "classification": "assertion",
+            "reason": "targeted test executed and failed at an assertion"
+          }
+        },
+        {
+          "phase": "green",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:51:21.674Z",
+          "evidence": "exit=0 classification=none — (pass) /api/rails-flow routes > rejects requests without X-Workbench-FS header or disallowed host [14.46ms] (pass) /api/rails-flow routes > discovers Rails projects in scanDir, registers one, and blocks secret file reads [115.88ms] 2 pass 0 fail 9 expect() calls Ran 2 tests across 1 file. [334.00ms]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src/app/api/rails-flow/routes.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        },
+        {
+          "phase": "refactor",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:51:22.760Z",
+          "evidence": "exit=0 classification=none —  (pass) /api/rails-flow routes > rejects requests without X-Workbench-FS header or disallowed host [16.24ms] (pass) /api/rails-flow routes > discovers Rails projects in scanDir, registers one, and blocks secret file reads [65.81ms] 2 pass 0 fail 9 expect() calls Ran 2 tests across 1 file. [206.00ms]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src/app/api/rails-flow/routes.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        }
+      ]
+    },
+    "TASK-004": {
+      "taskId": "TASK-004",
+      "phase": "completed",
+      "records": [
+        {
+          "phase": "red",
+          "status": "failed",
+          "timestamp": "2026-12-04T06:52:36.260Z",
+          "evidence": "exit=1 classification=assertion — stub</div>\" at <anonymous> (/home/nemesis/projects/developer-tools/local-workbench/src/features/rails-flow/rails-flow-panel.test.tsx:8:18) (fail) RailsFlowPanel > renders directory scanner, mode tabs, and explorer controls [22.53ms] 0 pass 1 fail 1 expect() calls Ran 1 test across 1 file. [686.00ms]",
+          "verification": {
+            "taskId": "TASK-004",
+            "command": [
+              "bun",
+              "test",
+              "src/features/rails-flow/rails-flow-panel.test.tsx"
+            ],
+            "classification": "assertion",
+            "reason": "targeted test executed and failed at an assertion"
+          }
+        },
+        {
+          "phase": "green",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:57:25.484Z",
+          "evidence": "exit=0 classification=none — bun test v1.4.4 (38afee6c8) src/features/rails-flow/rails-flow-panel.test.tsx: (pass) RailsFlowPanel > renders directory scanner, mode tabs, and explorer controls [32.72ms] 1 pass 0 fail 5 expect() calls Ran 1 test across 1 file. [326.00ms]",
+          "verification": {
+            "taskId": "TASK-004",
+            "command": [
+              "bun",
+              "test",
+              "src/features/rails-flow/rails-flow-panel.test.tsx"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        },
+        {
+          "phase": "refactor",
+          "status": "passed",
+          "timestamp": "2026-12-04T06:57:26.350Z",
+          "evidence": "exit=0 classification=none — bun test v1.4.4 (38afee6c8) src/features/rails-flow/rails-flow-panel.test.tsx: (pass) RailsFlowPanel > renders directory scanner, mode tabs, and explorer controls [33.72ms] 1 pass 0 fail 5 expect() calls Ran 1 test across 1 file. [226.00ms]",
+          "verification": {
+            "taskId": "TASK-004",
+            "command": [
+              "bun",
+              "test",
+              "src/features/rails-flow/rails-flow-panel.test.tsx"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        }
+      ]
+    }
+  }
+}

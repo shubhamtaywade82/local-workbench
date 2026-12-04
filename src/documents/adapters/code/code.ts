@@ -29,6 +29,8 @@ function createCodeAdapter(
 export const typescriptAdapter = createCodeAdapter("typescript", ["ts", "tsx"], "typescript", "TypeScript");
 export const javascriptAdapter = createCodeAdapter("javascript", ["js", "jsx", "mjs", "cjs"], "javascript", "JavaScript");
 export const pythonAdapter = createCodeAdapter("python", ["py", "pyw"], "python", "Python");
+export const rubyAdapter = createCodeAdapter("ruby", ["rb", "rake", "gemspec", "ru"], "ruby", "Ruby");
+export const erbAdapter = createCodeAdapter("erb", ["erb"], "html", "ERB Template");
 export const shellAdapter = createCodeAdapter("shell", ["sh", "bash", "zsh"], "shell", "Shell Script");
 export const sqlAdapter = createCodeAdapter("sql", ["sql"], "sql", "SQL");
 export const cssAdapter = createCodeAdapter("css", ["css", "scss", "less"], "css", "CSS");
@@ -44,6 +46,8 @@ export const codeAdapters: readonly DocumentAdapter[] = [
   typescriptAdapter,
   javascriptAdapter,
   pythonAdapter,
+  rubyAdapter,
+  erbAdapter,
   shellAdapter,
   sqlAdapter,
   cssAdapter,

@@ -1,0 +1,15 @@
+schemaVersion: 1
+name: local-workbench
+stack:
+  - nextjs
+  - react-typescript
+  - node-typescript
+commands:
+  test:
+    - ['bun', 'test', 'src']
+  lint:
+    - ['bun', 'run', 'lint']
+  typecheck:
+    - ['bun', 'x', 'tsc', '--noEmit']
+  build:
+    - ['env', 'NEXT_TELEMETRY_DISABLED=1', 'bun', 'run', 'build']

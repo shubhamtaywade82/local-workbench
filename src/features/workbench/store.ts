@@ -12,6 +12,12 @@ import type { Workspace, WorkspaceFileEntry } from "@/documents/core/types";
 /** Editor area view: the Monaco source editor, or the combined live view. */
 export type EditorViewMode = "code" | "live";
 
+export interface PendingReveal {
+  path: string;
+  startLine: number;
+  endLine?: number;
+}
+
 export interface OpenTab {
   path: string;
   name: string;
@@ -52,6 +58,8 @@ interface WorkbenchState {
 
   // --- UI -----------------------------------------------------------------
   explorerVisible: boolean;
+  railsFlowVisible: boolean;
+  pendingReveal: PendingReveal | null;
   commandPaletteOpen: boolean;
   theme: "dark" | "light";
 
@@ -83,6 +91,8 @@ interface WorkbenchState {
   setMobileView: (view: "editor" | "preview") => void;
 
   setExplorerVisible: (visible: boolean) => void;
+  setRailsFlowVisible: (visible: boolean) => void;
+  setPendingReveal: (reveal: PendingReveal | null) => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setTheme: (theme: "dark" | "light") => void;
 }
@@ -109,6 +119,8 @@ export const useWorkbench = create<WorkbenchState>((set) => ({
   mobileView: "editor",
 
   explorerVisible: true,
+  railsFlowVisible: false,
+  pendingReveal: null,
   commandPaletteOpen: false,
   theme: "dark",
 
@@ -240,6 +252,8 @@ export const useWorkbench = create<WorkbenchState>((set) => ({
   setMobileView: (mobileView) => set({ mobileView }),
 
   setExplorerVisible: (explorerVisible) => set({ explorerVisible }),
+  setRailsFlowVisible: (railsFlowVisible) => set({ railsFlowVisible }),
+  setPendingReveal: (pendingReveal) => set({ pendingReveal }),
   setCommandPaletteOpen: (commandPaletteOpen) =>
     set({ commandPaletteOpen }),
   setTheme: (theme) => set({ theme }),

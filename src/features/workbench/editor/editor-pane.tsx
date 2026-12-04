@@ -14,7 +14,7 @@ import { useDebouncedWithPending } from "@/features/workbench/hooks";
 import { documentRegistry } from "@/documents/core/registry";
 import { EditorEmptyState, UnsupportedEditorState } from "./editor-empty-state";
 import type { Diagnostic } from "@/documents/core/types";
-import { registerEditor } from "@/features/workbench/editor/editor-bridge";
+import { registerEditor, revealInEditor } from "@/features/workbench/editor/editor-bridge";
 import { useBreakpoint } from "@/lib/hooks/use-breakpoint";
 
 const MonacoEditor = dynamic(
@@ -43,6 +43,9 @@ type MonacoEditorInstance = {
   setValue: (v: string) => void;
   getValue: () => string;
   updateOptions: (opts: Record<string, unknown>) => void;
+  revealLineInCenter?: (lineNumber: number) => void;
+  setSelection?: (selection: { startLineNumber: number; startColumn: number; endLineNumber: number; endColumn: number }) => void;
+  focus?: () => void;
 };
 type MonacoNamespace = {
   editor: {
@@ -164,8 +167,30 @@ export function EditorPane() {
           endColumn: selection.endColumn,
         };
       },
+      revealRange: (startLine, endLine) => {
+        const editor = editorRef.current;
+        if (!editor) return false;
+        editor.revealLineInCenter?.(startLine);
+        editor.setSelection?.({
+          startLineNumber: startLine,
+          startColumn: 1,
+          endLineNumber: endLine ?? startLine,
+          endColumn: 1,
+        });
+        editor.focus?.();
+        return true;
+      },
     });
   }, [session?.path]);
+
+  const pendingReveal = useWorkbench((s) => s.pendingReveal);
+  const setPendingReveal = useWorkbench((s) => s.setPendingReveal);
+  useEffect(() => {
+    if (!pendingReveal || activeTab !== pendingReveal.path || !editorRef.current) return;
+    if (revealInEditor(pendingReveal.path, pendingReveal.startLine, pendingReveal.endLine)) {
+      setPendingReveal(null);
+    }
+  }, [pendingReveal, activeTab, setPendingReveal]);
 
   // When the active session's draftText changes externally (AI fix, revert,
   // reload-from-disk) and Monaco's value is out of date, sync it.

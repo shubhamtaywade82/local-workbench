@@ -4,7 +4,7 @@
 
 "use client";
 
-import { AlertTriangle, Command, PanelLeft, PanelRight, Save, Sparkles } from "lucide-react";
+import { AlertTriangle, Command, GitFork, PanelLeft, PanelRight, Save, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useAssistantState } from "@/features/workbench/ai/wiring";
@@ -24,11 +24,13 @@ export function WorkbenchHeader({ breakpoint, onSave }: WorkbenchHeaderProps) {
   const problemCount = useWorkbench((s) => Object.values(s.diagnostics).reduce((n, list) => n + list.filter((d) => d.severity === "error" || d.severity === "warning").length, 0));
   const explorerVisible = useWorkbench((s) => s.explorerVisible);
   const previewVisible = useWorkbench((s) => s.previewVisible);
+  const railsFlowVisible = useWorkbench((s) => s.railsFlowVisible);
   const diagnosticsVisible = useWorkbench((s) => s.diagnosticsVisible);
   const aiVisible = useWorkbench((s) => s.aiVisible);
   const workspaceName = useWorkbench((s) => s.workspace?.name ?? null);
   const setExplorerVisible = useWorkbench((s) => s.setExplorerVisible);
   const setPreviewVisible = useWorkbench((s) => s.setPreviewVisible);
+  const setRailsFlowVisible = useWorkbench((s) => s.setRailsFlowVisible);
   const setDiagnosticsVisible = useWorkbench((s) => s.setDiagnosticsVisible);
   const setAiVisible = useWorkbench((s) => s.setAiVisible);
   const setCommandPaletteOpen = useWorkbench((s) => s.setCommandPaletteOpen);
@@ -93,6 +95,25 @@ export function WorkbenchHeader({ breakpoint, onSave }: WorkbenchHeaderProps) {
         <AlertTriangle className={cn("h-3.5 w-3.5", problemCount > 0 && "text-amber-600 dark:text-amber-400")} aria-hidden="true" />
         <span className="tabular-nums">{problemCount}</span>
       </Button>
+
+      {!phone && (
+        <Button
+          variant={railsFlowVisible ? "secondary" : "ghost"}
+          size="sm"
+          className="h-7 shrink-0 gap-1 px-2"
+          aria-label={railsFlowVisible ? "Hide Rails Flow" : "Show Rails Flow"}
+          aria-pressed={railsFlowVisible}
+          title="Rails Flow Explorer"
+          onClick={() => {
+            const next = !railsFlowVisible;
+            setRailsFlowVisible(next);
+            if (next) setPreviewVisible(true);
+          }}
+        >
+          <GitFork className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <span>Rails Flow</span>
+        </Button>
+      )}
 
       {!phone && (
         <Button

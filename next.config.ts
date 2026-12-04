@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: projectRoot,
   turbopack: { root: projectRoot },
-  serverExternalPackages: ["@nemesis-oss/ollama-sdk"],
+  serverExternalPackages: ["@nemesis-oss/ollama-sdk", "@modelcontextprotocol/sdk"],
   reactStrictMode: false,
 };
 

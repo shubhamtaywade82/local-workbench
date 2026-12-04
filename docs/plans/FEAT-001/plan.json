@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "featureId": "FEAT-001",
+  "title": "Native Rails Flow Explorer Integration",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Add rails-flow core scanner, SQLite cache, and safe source service",
+      "description": "Link graph-core and mcp-adapters in local-workbench, add Rails directory scanner expanding ~/, node:sqlite graph cache, and realpath-contained source reader.",
+      "acceptanceCriteria": ["ACC-001"],
+      "dependencies": [],
+      "likelyFiles": [
+        "package.json",
+        "next.config.ts",
+        "src/lib/rails-flow/scanner.ts",
+        "src/lib/rails-flow/cache.ts",
+        "src/lib/rails-flow/source.ts",
+        "src/lib/rails-flow/service.ts",
+        "src/lib/rails-flow/rails-flow.test.ts"
+      ],
+      "estimatedScope": "m",
+      "risk": "medium",
+      "verification": {
+        "command": ["bun", "test", "src/lib/rails-flow/rails-flow.test.ts"],
+        "expectedStatus": "passed"
+      }
+    },
+    {
+      "id": "TASK-002",
+      "title": "Implement guarded /api/rails-flow App Router routes",
+      "description": "Create Host/Origin/X-Workbench-FS guarded Next.js App Router routes for /api/rails-flow/repos, graph, source, and path.",
+      "acceptanceCriteria": ["ACC-002"],
+      "dependencies": ["TASK-001"],
+      "likelyFiles": [
+        "src/lib/rails-flow/guard.ts",
+        "src/app/api/rails-flow/repos/route.ts",
+        "src/app/api/rails-flow/graph/route.ts",
+        "src/app/api/rails-flow/source/route.ts",
+        "src/app/api/rails-flow/path/route.ts",
+        "src/app/api/rails-flow/routes.test.ts"
+      ],
+      "estimatedScope": "m",
+      "risk": "medium",
+      "verification": {
+        "command": ["bun", "test", "src/app/api/rails-flow/routes.test.ts"],
+        "expectedStatus": "passed"
+      }
+    },
+    {
+      "id": "TASK-003",
+      "title": "Add Ruby Monaco adapter and revealRange editor bridge",
+      "description": "Add rubyAdapter to document adapters, extend store.ts with railsFlowVisible and pendingReveal, and add revealRange(startLine, endLine?) to editor-bridge and editor-pane.",
+      "acceptanceCriteria": ["ACC-003"],
+      "dependencies": [],
+      "likelyFiles": [
+        "src/documents/adapters/code/code.ts",
+        "src/features/workbench/store.ts",
+        "src/features/workbench/editor/editor-bridge.ts",
+        "src/features/workbench/editor/editor-pane.tsx",
+        "src/features/workbench/editor/editor-bridge.test.ts"
+      ],
+      "estimatedScope": "s",
+      "risk": "low",
+      "verification": {
+        "command": ["bun", "test", "src/features/workbench/editor/editor-bridge.test.ts"],
+        "expectedStatus": "passed"
+      }
+    },
+    {
+      "id": "TASK-004",
+      "title": "Build RailsFlowPanel UI and wire into WorkbenchShell",
+      "description": "Create src/features/rails-flow components with directory scan UI, React Flow + Dagre canvas, 5 modes, inspector with Open in Monaco, and header toggle in workbench-header/shell.",
+      "acceptanceCriteria": ["ACC-004"],
+      "dependencies": ["TASK-001", "TASK-002", "TASK-003"],
+      "likelyFiles": [
+        "src/features/rails-flow/client.ts",
+        "src/features/rails-flow/dagre-layout.ts",
+        "src/features/rails-flow/rails-flow-panel.tsx",
+        "src/features/workbench/shell/workbench-header.tsx",
+        "src/features/workbench/shell/workbench-shell.tsx",
+        "src/features/rails-flow/rails-flow-panel.test.tsx"
+      ],
+      "estimatedScope": "m",
+      "risk": "low",
+      "verification": {
+        "command": ["bun", "test", "src/features/rails-flow/rails-flow-panel.test.tsx"],
+        "expectedStatus": "passed"
+      }
+    }
+  ],
+  "edges": [
+    { "from": "TASK-001", "to": "TASK-002", "reason": "API routes delegate to rails-flow services" },
+    { "from": "TASK-001", "to": "TASK-004", "reason": "UI uses shared graph-core types and layouts" },
+    { "from": "TASK-002", "to": "TASK-004", "reason": "UI fetches from /api/rails-flow routes" },
+    { "from": "TASK-003", "to": "TASK-004", "reason": "UI jumps to Ruby source in Monaco via editor-bridge" }
+  ],
+  "verticalSlices": [
+    ["TASK-001", "TASK-002"],
+    ["TASK-003", "TASK-004"]
+  ]
+}

@@ -15,6 +15,8 @@ export interface EditorHandle {
   replaceAll(text: string): boolean;
   /** The current non-empty selection, or null. */
   selection(): EditorSelection | null;
+  /** Scroll to and highlight a line range in Monaco. */
+  revealRange?: (startLine: number, endLine?: number) => boolean;
 }
 
 const handles = new Map<string, EditorHandle>();
@@ -33,4 +35,8 @@ export function replaceInEditor(path: string, text: string): boolean {
 
 export function selectionIn(path: string): EditorSelection | null {
   return handles.get(path)?.selection() ?? null;
+}
+
+export function revealInEditor(path: string, startLine: number, endLine?: number): boolean {
+  return handles.get(path)?.revealRange?.(startLine, endLine) ?? false;
 }

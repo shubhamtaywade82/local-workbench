@@ -54,3 +54,4 @@ server.log
 /skills/
 .env
 prisma/db/custom.db
+db/rails-flow-cache.db*
