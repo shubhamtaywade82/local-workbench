@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   Controls,
@@ -41,7 +41,7 @@ import { RailsInspector } from "./rails-inspector";
 const MODES: Array<{ id: ExplorerMode; label: string }> = [
   { id: "feature_flow", label: "Feature Flow" },
   { id: "call_graph", label: "Call Graph" },
-  { id: "sequence_view", label: "Sequence View" },
+  { id: "sequence_view", label: "Inferred Flow" },
   { id: "data_flow", label: "Data Flow" },
   { id: "impact_analysis", label: "Impact Analysis" },
 ];
@@ -81,6 +81,10 @@ export function RailsFlowPanel() {
   const visibleConfidence = useMemo(() => new Set<ConfidenceLevel>(CONFIDENCE_LEVELS), []);
   const openTab = useWorkbench((s) => s.openTab);
   const setPendingReveal = useWorkbench((s) => s.setPendingReveal);
+  const graphAbortRef = useRef<AbortController | null>(null);
+  const graphReqIdRef = useRef(0);
+  const sourceAbortRef = useRef<AbortController | null>(null);
+  const sourceReqIdRef = useRef(0);
 
   async function handleScan(dir = scanDir): Promise<void> {
     setError(null);
@@ -100,20 +104,27 @@ export function RailsFlowPanel() {
 
   async function loadGraph(refresh = false, nextMode = mode, nextFocus = focusNodeId): Promise<void> {
     if (!selectedRepoId) return;
+    graphAbortRef.current?.abort();
+    const controller = new AbortController();
+    graphAbortRef.current = controller;
+    const reqId = ++graphReqIdRef.current;
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchRailsGraph({ repoId: selectedRepoId, query, mode: nextMode, focus: nextFocus, refresh });
+      const data = await fetchRailsGraph({ repoId: selectedRepoId, query, mode: nextMode, focus: nextFocus, refresh, signal: controller.signal });
+      if (reqId !== graphReqIdRef.current) return;
       setPayload(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load graph");
+      if (err instanceof Error && err.name === "AbortError") return;
+      if (reqId === graphReqIdRef.current) setError(err instanceof Error ? err.message : "Failed to load graph");
     } finally {
-      setLoading(false);
+      if (reqId === graphReqIdRef.current) setLoading(false);
     }
   }
 
   useEffect(() => {
     void loadGraph(false, mode, focusNodeId);
+    return () => graphAbortRef.current?.abort();
   }, [selectedRepoId, mode, focusNodeId]);
 
   useEffect(() => {
@@ -122,9 +133,18 @@ export function RailsFlowPanel() {
       setSourceError(null);
       return;
     }
-    fetchRailsSource(selectedRepoId, selectedNode.file, selectedNode.startLine, selectedNode.endLine)
-      .then((s) => { setSource(s); setSourceError(null); })
-      .catch((err: Error) => { setSource(null); setSourceError(err.message); });
+    sourceAbortRef.current?.abort();
+    const controller = new AbortController();
+    sourceAbortRef.current = controller;
+    const reqId = ++sourceReqIdRef.current;
+    fetchRailsSource(selectedRepoId, selectedNode.file, selectedNode.startLine, selectedNode.endLine, controller.signal)
+      .then((s) => { if (reqId === sourceReqIdRef.current) { setSource(s); setSourceError(null); } })
+      .catch((err: Error) => {
+        if (err.name === "AbortError" || reqId !== sourceReqIdRef.current) return;
+        setSource(null);
+        setSourceError(err.message);
+      });
+    return () => controller.abort();
   }, [selectedRepoId, selectedNode]);
 
   async function handleSelectDiscovered(item: DiscoveredRepo): Promise<void> {

@@ -9,7 +9,7 @@ export const NODE_KINDS = [
 export const EDGE_KINDS = [
   "routes_to", "calls", "includes", "inherits", "reads",
   "writes", "enqueues", "renders", "belongs_to", "has_many",
-  "tested_by", "depends_on",
+  "has_one", "tested_by", "depends_on",
 ] as const;
 
 export const EVIDENCE_KINDS = [
@@ -69,6 +69,12 @@ export const GraphEdgeSchema = z.object({
 
 export type GraphEdge = z.infer<typeof GraphEdgeSchema>;
 
+function checkLineSpan(s: number | undefined, e: number | undefined, label: string, ctx: z.RefinementCtx): void {
+  if (s !== undefined && e !== undefined && s > e) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Invalid line range on ${label}` });
+  }
+}
+
 export const FeatureGraphSchema = z.object({
   repository: z.string().min(1),
   revision: z.string().min(1),
@@ -77,6 +83,22 @@ export const FeatureGraphSchema = z.object({
   edges: z.array(GraphEdgeSchema),
   generatedAt: z.string().min(1),
   providers: z.array(z.string()),
+}).superRefine((graph, ctx) => {
+  const nodeIds = new Set<string>();
+  for (const n of graph.nodes) {
+    if (nodeIds.has(n.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Duplicate node ID: ${n.id}` });
+    nodeIds.add(n.id);
+    checkLineSpan(n.startLine, n.endLine, n.id, ctx);
+    for (const ev of n.evidence) checkLineSpan(ev.startLine, ev.endLine, n.id, ctx);
+  }
+  const edgeIds = new Set<string>();
+  for (const e of graph.edges) {
+    if (edgeIds.has(e.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Duplicate edge ID: ${e.id}` });
+    edgeIds.add(e.id);
+    if (!nodeIds.has(e.source) || !nodeIds.has(e.target)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Dangling edge ${e.id}` });
+    }
+  }
 });
 
 export type FeatureGraph = z.infer<typeof FeatureGraphSchema>;
@@ -97,6 +119,7 @@ export interface ImpactReport {
   focusNodeId: string;
   directCallers: GraphNode[];
   transitiveCallers: GraphNode[];
+  dataDependents?: GraphNode[];
   relatedTests: GraphNode[];
   graph: FeatureGraph;
 }

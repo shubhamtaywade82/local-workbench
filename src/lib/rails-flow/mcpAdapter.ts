@@ -108,7 +108,9 @@ function parseAnalyzeFeature(markdown: string, ctx: ParseContext): FeatureGraph 
     if (!verb || !routePath || !target) continue;
     const ctrl = target.split("#")[0]!.split("/").map(camelize).join("::");
     const controllerId = `controller:${ctrl.endsWith("Controller") ? ctrl : `${ctrl}Controller`}`;
+    const ctrlName = controllerId.replace(/^controller:/, "");
     const routeId = `route:${verb}:${routePath}`;
+    nodes.push({ id: controllerId, kind: "controller", label: ctrlName, file: fileFromClassName("controller", ctrlName), metadata: {}, evidence: [{ provider: PROVIDER, kind: "rails_metadata", file: "config/routes.rb", description: `Target ${target}` }] });
     nodes.push({ id: routeId, kind: "route", label: `${verb} ${routePath}`, file: "config/routes.rb", metadata: { verb, path: routePath }, evidence: [{ provider: PROVIDER, kind: "rails_metadata", file: "config/routes.rb", description: `${verb} ${routePath}` }] });
     edges.push(makeEdge(routeId, controllerId, "routes_to", "explicit", `${verb} ${routePath} -> ${target}`));
   }
@@ -127,6 +129,18 @@ function parseAnalyzeFeature(markdown: string, ctx: ParseContext): FeatureGraph 
     }
   }
 
+  for (const m of (sections.get("Callbacks") ?? "").matchAll(/^-\s*([A-Z]\w*(?:::[A-Z]\w*)*)\s*:\s*(\w+)(?:\s*\[([^\]]+)\])?/gm)) {
+    const [, owner, hook, mode] = m;
+    if (!owner || !hook) continue;
+    const isCtrl = owner.endsWith("Controller");
+    const ownerId = isCtrl ? `controller:${owner}` : `model:${owner}`;
+    const cbId = `callback:${owner}:${hook}`;
+    const ownerFile = fileFromClassName(isCtrl ? "controller" : "model", owner);
+    nodes.push({ id: ownerId, kind: isCtrl ? "controller" : "model", label: owner, file: ownerFile, metadata: {}, evidence: [{ provider: PROVIDER, kind: "rails_metadata", file: ownerFile, description: `Owner ${owner}` }] });
+    nodes.push({ id: cbId, kind: "callback", label: `${owner}#${hook}`, file: ownerFile, metadata: mode ? { mode } : {}, evidence: [{ provider: PROVIDER, kind: "rails_metadata", file: ownerFile, description: `Callback ${hook}` }] });
+    edges.push(makeEdge(ownerId, cbId, "calls", "inferred", `${owner} triggers ${hook}`));
+  }
+
   for (const m of (sections.get("Tests") ?? "").matchAll(/^-\s*`([^`]+)`/gm)) {
     const file = m[1]!;
     const testId = `test:${file}`;
@@ -143,14 +157,14 @@ function parseExtras(depsMd: string, jobsMd: string, traceMd: string, ctx: Parse
   const nodes: GraphNode[] = [];
   const edges: GraphEdge[] = [];
 
-  for (const m of depsMd.matchAll(/^\s*([A-Z]\w*)\s*-->\|(belongs_to|has_many|has_one)\|\s*([A-Z]\w*)/gm)) {
+  for (const m of depsMd.matchAll(/^\s*([A-Z]\w*(?:::[A-Z]\w*)*)\s*-->\|(belongs_to|has_many|has_one)\|\s*([A-Z]\w*(?:::[A-Z]\w*)*)/gm)) {
     const [, src, assoc, dst] = m;
     if (!src || !assoc || !dst) continue;
     for (const modelName of [src, dst]) {
       const file = fileFromClassName("model", modelName);
       nodes.push({ id: `model:${modelName}`, kind: "model", label: modelName, file, metadata: {}, evidence: [{ provider: PROVIDER, kind: "rails_metadata", file, description: `Model ${modelName}` }] });
     }
-    edges.push(makeEdge(`model:${src}`, `model:${dst}`, assoc === "belongs_to" ? "belongs_to" : "has_many", "explicit", `${src} ${assoc} ${dst}`));
+    edges.push(makeEdge(`model:${src}`, `model:${dst}`, assoc as EdgeKind, "explicit", `${src} ${assoc} ${dst}`));
   }
 
   for (const [title, body] of splitSections(jobsMd).entries()) {
@@ -181,6 +195,14 @@ function parseExtras(depsMd: string, jobsMd: string, traceMd: string, ctx: Parse
   return { repository: ctx.repository, revision: ctx.revision, query: ctx.query, nodes, edges, generatedAt: new Date().toISOString(), providers: [PROVIDER] };
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, tool: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([
+    promise,
+    new Promise<never>((_r, reject) => { timer = setTimeout(() => reject(new Error(`MCP ${tool} timed out`)), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 export async function exploreRailsFeature(options: { repository: string; revision: string; query: string }): Promise<FeatureGraph> {
   const transport = new StdioClientTransport({
     command: "rails-ai-context",
@@ -190,19 +212,24 @@ export async function exploreRailsFeature(options: { repository: string; revisio
     stderr: "pipe",
   });
   const client = new Client({ name: "local-workbench-rails-flow", version: "0.1.0" });
-  await client.connect(transport);
+  await withTimeout(client.connect(transport), 15_000, "connect");
   const callText = async (name: string, args: Record<string, unknown>) => {
-    const res = await client.callTool({ name, arguments: args });
+    const res = await withTimeout(client.callTool({ name, arguments: args }), 15_000, name);
     const content = Array.isArray(res.content) ? res.content : [];
-    return content.filter((c): c is { type: "text"; text: string } => c.type === "text").map((c) => c.text).join("\n");
+    const text = content.filter((c): c is { type: "text"; text: string } => c.type === "text").map((c) => c.text).join("\n");
+    if (res.isError) throw new Error(`MCP tool ${name} failed: ${text}`);
+    return text;
   };
   try {
-    const [featureMd, depsMd, jobsMd, traceMd] = await Promise.all([
-      callText("rails_analyze_feature", { feature: options.query }),
+    const featureMd = await callText("rails_analyze_feature", { feature: options.query });
+    const secondary = await Promise.allSettled([
       callText("rails_dependency_graph", {}),
       callText("rails_get_job_pattern", { detail: "full" }),
       callText("rails_search_code", { pattern: options.query, match_type: "trace" }),
     ]);
+    const depsMd = secondary[0]?.status === "fulfilled" ? secondary[0].value : "";
+    const jobsMd = secondary[1]?.status === "fulfilled" ? secondary[1].value : "";
+    const traceMd = secondary[2]?.status === "fulfilled" ? secondary[2].value : "";
     const ctx = { repository: options.repository, revision: options.revision, query: options.query };
     return mergeFeatureGraphs([parseAnalyzeFeature(featureMd, ctx), parseExtras(depsMd, jobsMd, traceMd, ctx)]);
   } finally {

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "featureId": "FEAT-002",
+  "title": "Rails Flow Hardening and Trust Sync",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "title": "Harden rails-flow schema, traversal, source limits, Git snapshot reindex, and MCP parser",
+      "description": "Update src/lib/rails-flow/{schema,traversal,source,service,mcpAdapter}.ts and src/app/api/rails-flow/path/route.ts with FEAT-005 and FEAT-006 fixes.",
+      "acceptanceCriteria": ["ACC-001"],
+      "dependencies": [],
+      "likelyFiles": [
+        "src/lib/rails-flow/schema.ts",
+        "src/lib/rails-flow/traversal.ts",
+        "src/lib/rails-flow/source.ts",
+        "src/lib/rails-flow/service.ts",
+        "src/lib/rails-flow/mcpAdapter.ts",
+        "src/app/api/rails-flow/path/route.ts",
+        "src/lib/rails-flow/rails-flow.test.ts"
+      ],
+      "estimatedScope": "m",
+      "risk": "low",
+      "verification": {
+        "command": ["bun", "test", "src/lib/rails-flow/rails-flow.test.ts"],
+        "expectedStatus": "passed"
+      }
+    },
+    {
+      "id": "TASK-002",
+      "title": "Add AbortController guards and inferred flow clarity in RailsFlowPanel",
+      "description": "Pass AbortSignal through rails-flow client helpers, add generation guards in RailsFlowPanel, and update inferred flow label.",
+      "acceptanceCriteria": ["ACC-002"],
+      "dependencies": ["TASK-001"],
+      "likelyFiles": [
+        "src/features/rails-flow/client.ts",
+        "src/features/rails-flow/rails-flow-panel.tsx",
+        "src/features/rails-flow/rails-flow-panel.test.tsx"
+      ],
+      "estimatedScope": "s",
+      "risk": "low",
+      "verification": {
+        "command": ["bun", "test", "src/features/rails-flow/rails-flow-panel.test.tsx"],
+        "expectedStatus": "passed"
+      }
+    }
+  ],
+  "edges": [
+    { "from": "TASK-001", "to": "TASK-002", "reason": "UI panel consumes updated ImpactReport and sequence semantics from core libs" }
+  ],
+  "verticalSlices": [["TASK-001", "TASK-002"]]
+}

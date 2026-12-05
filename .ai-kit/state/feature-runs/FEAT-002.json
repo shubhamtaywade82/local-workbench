@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "featureId": "FEAT-002",
+  "createdAt": "2026-12-05T03:35:17.905Z",
+  "updatedAt": "2026-12-05T03:39:29.675Z",
+  "tasks": {
+    "TASK-001": {
+      "taskId": "TASK-001",
+      "phase": "completed",
+      "records": [
+        {
+          "phase": "red",
+          "status": "failed",
+          "timestamp": "2026-12-05T03:35:45.119Z",
+          "evidence": "exit=1 classification=assertion — emesis/projects/developer-tools/local-workbench/src/lib/rails-flow/rails-flow.test.ts:108:79) (fail) rails-flow core services > enforces schema integrity, invocation-only impact, flow-only sequence, and dirty git reindex [49.53ms] 1 pass 2 fail 14 expect() calls Ran 3 tests across 1 file. [236.00ms]",
+          "verification": {
+            "taskId": "TASK-001",
+            "command": [
+              "bun",
+              "test",
+              "src/lib/rails-flow/rails-flow.test.ts"
+            ],
+            "classification": "assertion",
+            "reason": "targeted test executed and failed at an assertion"
+          }
+        },
+        {
+          "phase": "green",
+          "status": "passed",
+          "timestamp": "2026-12-05T03:37:01.089Z",
+          "evidence": "exit=0 classification=none —  > blocks secrets, relative traversal, and symlink escapes in readRepositorySource [10.00ms] (pass) rails-flow core services > enforces schema integrity, invocation-only impact, flow-only sequence, and dirty git reindex [107.47ms] 3 pass 0 fail 27 expect() calls Ran 3 tests across 1 file. [258.00ms]",
+          "verification": {
+            "taskId": "TASK-001",
+            "command": [
+              "bun",
+              "test",
+              "src/lib/rails-flow/rails-flow.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        },
+        {
+          "phase": "refactor",
+          "status": "passed",
+          "timestamp": "2026-12-05T03:37:01.816Z",
+          "evidence": "exit=0 classification=none — s > blocks secrets, relative traversal, and symlink escapes in readRepositorySource [7.52ms] (pass) rails-flow core services > enforces schema integrity, invocation-only impact, flow-only sequence, and dirty git reindex [112.07ms] 3 pass 0 fail 27 expect() calls Ran 3 tests across 1 file. [249.00ms]",
+          "verification": {
+            "taskId": "TASK-001",
+            "command": [
+              "bun",
+              "test",
+              "src/lib/rails-flow/rails-flow.test.ts"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        }
+      ]
+    },
+    "TASK-002": {
+      "taskId": "TASK-002",
+      "phase": "completed",
+      "records": [
+        {
+          "phase": "red",
+          "status": "failed",
+          "timestamp": "2026-12-05T03:37:32.367Z",
+          "evidence": "exit=1 classification=environment — rs a rejected document with 200 and structured diagnostics, not an error status [230.46ms] 1 tests failed: (fail) RailsFlowPanel > renders directory scanner, mode tabs with inferred flow label, and explorer controls [31.12ms] 324 pass 1 fail 818 expect() calls Ran 325 tests across 36 files. [13.26s]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src"
+            ],
+            "classification": "environment",
+            "reason": "command could not start (spawn error)"
+          }
+        },
+        {
+          "phase": "red",
+          "status": "failed",
+          "timestamp": "2026-12-05T03:38:49.548Z",
+          "evidence": "exit=1 classification=assertion —  (/home/nemesis/projects/developer-tools/local-workbench/src/features/rails-flow/rails-flow-panel.test.tsx:11:18) (fail) RailsFlowPanel > renders directory scanner, mode tabs with inferred flow label, and explorer controls [24.60ms] 0 pass 1 fail 4 expect() calls Ran 1 test across 1 file. [145.00ms]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src/features/rails-flow/rails-flow-panel.test.tsx"
+            ],
+            "classification": "assertion",
+            "reason": "targeted test executed and failed at an assertion"
+          }
+        },
+        {
+          "phase": "green",
+          "status": "passed",
+          "timestamp": "2026-12-05T03:39:29.052Z",
+          "evidence": "exit=0 classification=none — bun test v1.4.4 (38afee6c8) src/features/rails-flow/rails-flow-panel.test.tsx: (pass) RailsFlowPanel > renders directory scanner, mode tabs with inferred flow label, and explorer controls [26.39ms] 1 pass 0 fail 5 expect() calls Ran 1 test across 1 file. [148.00ms]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src/features/rails-flow/rails-flow-panel.test.tsx"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        },
+        {
+          "phase": "refactor",
+          "status": "passed",
+          "timestamp": "2026-12-05T03:39:29.675Z",
+          "evidence": "exit=0 classification=none — bun test v1.4.4 (38afee6c8) src/features/rails-flow/rails-flow-panel.test.tsx: (pass) RailsFlowPanel > renders directory scanner, mode tabs with inferred flow label, and explorer controls [26.68ms] 1 pass 0 fail 5 expect() calls Ran 1 test across 1 file. [135.00ms]",
+          "verification": {
+            "taskId": "TASK-002",
+            "command": [
+              "bun",
+              "test",
+              "src/features/rails-flow/rails-flow-panel.test.tsx"
+            ],
+            "classification": null,
+            "reason": "command exited 0"
+          }
+        }
+      ]
+    }
+  }
+}
