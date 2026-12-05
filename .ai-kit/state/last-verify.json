@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "runId": "run-1796389344522",
+  "runId": "run-1796442176669",
   "status": "passed",
   "checks": [
     {
@@ -11,9 +11,9 @@
         "test",
         "src"
       ],
-      "durationMs": 14666,
+      "durationMs": 10046,
       "evidence": [
-        "chify last-good view state > a failure before any verified revision leaves nothing to show [0.01ms]\n(pass) archify verdict for Problems > lists every failure diagnostic with its rule code and fixes [0.25ms]\n(pass) archify verdict for Problems > lists composition warnings for a verified revision with warnings [0.17ms]\n(pass) archify verdict for Problems > is empty for a clean verified revision and before any outcome [0.05ms]\n(pass) archify verdict for Problems > uses the stage when a runtime failure has no diagnostics [0.05ms]\n\nsrc/features/workbench/ai-assistant/generative-ui/generative-message.test.ts:\n(pass) toProposedEditRequest > accepts a well-formed propose-edit action [0.08ms]\n(pass) toProposedEditRequest > defaults the label and omits an empty description [0.02ms]\n(pass) toProposedEditRequest > rejects missing newText [0.01ms]\n(pass) toProposedEditRequest > rejects empty newText\n(pass) toProposedEditRequest > rejects non-string newText\n(pass) toProposedEditRequest > ignores action type \"open_url\" (generated UI cannot navigate or write) [0.01ms]\n(pass) toProposedEditRequest > ignores action type \"continue_conversation\" (generated UI cannot navigate or write)\n(pass) toProposedEditRequest > ignores action type \"workbench.apply_edit\" (generated UI cannot navigate or write)\n(pass) toProposedEditRequest > ignores action type \"\" (generated UI cannot navigate or write)\n\nsrc/app/api/archify/render/route.test.ts:\n(pass) POST /api/archify/render > requires a JSON request, so cross-origin pages cannot drive renders [1.49ms]\n(pass) POST /api/archify/render > rejects a body that is not JSON [0.17ms]\n(pass) POST /api/archify/render > refuses a body over the request limit [28.45ms]\n(pass) POST /api/archify/render > returns verified HTML with no-store caching [435.59ms]\n(pass) POST /api/archify/render > answers a rejected document with 200 and structured diagnostics, not an error status [240.92ms]\n\n 325 pass\n 0 fail\n 806 expect() calls\nRan 325 tests across 36 files. [14.64s]"
+        "chify last-good view state > a failure before any verified revision leaves nothing to show [0.02ms]\n(pass) archify verdict for Problems > lists every failure diagnostic with its rule code and fixes [0.11ms]\n(pass) archify verdict for Problems > lists composition warnings for a verified revision with warnings [0.07ms]\n(pass) archify verdict for Problems > is empty for a clean verified revision and before any outcome [0.02ms]\n(pass) archify verdict for Problems > uses the stage when a runtime failure has no diagnostics [0.02ms]\n\nsrc/features/workbench/ai-assistant/generative-ui/generative-message.test.ts:\n(pass) toProposedEditRequest > accepts a well-formed propose-edit action [0.07ms]\n(pass) toProposedEditRequest > defaults the label and omits an empty description [0.02ms]\n(pass) toProposedEditRequest > rejects missing newText [0.01ms]\n(pass) toProposedEditRequest > rejects empty newText\n(pass) toProposedEditRequest > rejects non-string newText\n(pass) toProposedEditRequest > ignores action type \"open_url\" (generated UI cannot navigate or write) [0.01ms]\n(pass) toProposedEditRequest > ignores action type \"continue_conversation\" (generated UI cannot navigate or write)\n(pass) toProposedEditRequest > ignores action type \"workbench.apply_edit\" (generated UI cannot navigate or write)\n(pass) toProposedEditRequest > ignores action type \"\" (generated UI cannot navigate or write)\n\nsrc/app/api/archify/render/route.test.ts:\n(pass) POST /api/archify/render > requires a JSON request, so cross-origin pages cannot drive renders [1.30ms]\n(pass) POST /api/archify/render > rejects a body that is not JSON [0.20ms]\n(pass) POST /api/archify/render > refuses a body over the request limit [17.29ms]\n(pass) POST /api/archify/render > returns verified HTML with no-store caching [434.97ms]\n(pass) POST /api/archify/render > answers a rejected document with 200 and structured diagnostics, not an error status [222.94ms]\n\n 325 pass\n 0 fail\n 819 expect() calls\nRan 325 tests across 36 files. [10.02s]"
       ]
     },
     {
@@ -24,7 +24,7 @@
         "run",
         "lint"
       ],
-      "durationMs": 13277,
+      "durationMs": 18847,
       "evidence": [
         "$ eslint ."
       ]
@@ -38,7 +38,7 @@
         "tsc",
         "--noEmit"
       ],
-      "durationMs": 5340,
+      "durationMs": 4618,
       "evidence": []
     },
     {
@@ -51,9 +51,9 @@
         "run",
         "build"
       ],
-      "durationMs": 52389,
+      "durationMs": 70088,
       "evidence": [
-        "▲ Next.js 16.1.3 (Turbopack)\n- Environments: .env\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 31.5s\n  Running TypeScript ...\n  Collecting page data using 5 workers ...\n  Generating static pages using 5 workers (0/4) ...\n  Generating static pages using 5 workers (1/4) \r\n  Generating static pages using 5 workers (2/4) \r\n  Generating static pages using 5 workers (3/4) \r\n✓ Generating static pages using 5 workers (4/4) in 657.9ms\n  Finalizing page optimization ...\n\nRoute (app)\n┌ ○ /\n├ ○ /_not-found\n├ ƒ /api\n├ ƒ /api/ai/models\n├ ƒ /api/ai/task\n├ ƒ /api/archify/render\n├ ƒ /api/fs\n├ ƒ /api/fs/roots\n├ ƒ /api/rails-flow/graph\n├ ƒ /api/rails-flow/path\n├ ƒ /api/rails-flow/repos\n└ ƒ /api/rails-flow/source\n\n\n○  (Static)   prerendered as static content\nƒ  (Dynamic)  server-rendered on demand\n\n\n$ next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/"
+        "▲ Next.js 16.1.3 (Turbopack)\n- Environments: .env\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 38.0s\n  Running TypeScript ...\n  Collecting page data using 5 workers ...\n  Generating static pages using 5 workers (0/4) ...\n  Generating static pages using 5 workers (1/4) \r\n  Generating static pages using 5 workers (2/4) \r\n  Generating static pages using 5 workers (3/4) \r\n✓ Generating static pages using 5 workers (4/4) in 1157.1ms\n  Finalizing page optimization ...\n\nRoute (app)\n┌ ○ /\n├ ○ /_not-found\n├ ƒ /api\n├ ƒ /api/ai/models\n├ ƒ /api/ai/task\n├ ƒ /api/archify/render\n├ ƒ /api/fs\n├ ƒ /api/fs/roots\n├ ƒ /api/rails-flow/graph\n├ ƒ /api/rails-flow/path\n├ ƒ /api/rails-flow/repos\n└ ƒ /api/rails-flow/source\n\n\n○  (Static)   prerendered as static content\nƒ  (Dynamic)  server-rendered on demand\n\n\n$ next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/"
       ]
     }
   ]

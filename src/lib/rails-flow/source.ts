@@ -1,10 +1,13 @@
-import { readFile, realpath } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
+
+const MAX_SOURCE_BYTES = 512 * 1024;
+const MAX_SLICE_LINES = 400;
 
 export class SourceAccessError extends Error {
   constructor(
     message: string,
-    public readonly statusCode: 403 | 404
+    public readonly statusCode: 403 | 404 | 413
   ) {
     super(message);
     this.name = "SourceAccessError";
@@ -25,11 +28,14 @@ export interface SourceSlice {
 }
 
 const BLOCKED_PATH_PATTERNS = [
-  /(^|\/)\.env(\.|$)/i,
+  /(^|\/)\.env(\.|$|rc$)/i,
+  /(^|\/)\.npmrc$/i,
+  /(^|\/)\.bundle\/config$/i,
+  /(^|\/)\.ssh(\/|$)/i,
   /(^|\/)\.git(\/|$)/i,
-  /config\/credentials/i,
+  /config\/(credentials|secrets\.ya?ml)/i,
   /config\/master\.key$/i,
-  /\.(key|pem|p12|pfx)$/i,
+  /\.(key|pem|p12|pfx|sqlite3?|db)$/i,
 ];
 
 function assertSafeRelativePath(relativePath: string): string {
@@ -67,10 +73,16 @@ export async function readRepositorySource(
     throw new SourceAccessError(`Path escapes repository root: ${safeRelative}`, 403);
   }
 
-  const raw = await readFile(fileReal, "utf8");
+  const info = await stat(fileReal);
+  if (!info.isFile()) throw new SourceAccessError(`Not a regular file: ${safeRelative}`, 403);
+  if (info.size > MAX_SOURCE_BYTES) throw new SourceAccessError(`File exceeds 512KB limit: ${safeRelative}`, 413);
+  const buffer = await readFile(fileReal);
+  if (buffer.includes(0)) throw new SourceAccessError(`Binary files are blocked: ${safeRelative}`, 403);
+
+  const raw = buffer.toString("utf8");
   const allLines = raw.split(/\r?\n/);
   const from = Math.max(1, startLine ?? 1);
-  const to = Math.min(allLines.length, endLine ?? allLines.length);
+  const to = Math.min(allLines.length, endLine ?? allLines.length, from + MAX_SLICE_LINES - 1);
   const lines: SourceLine[] = [];
   for (let i = from; i <= to; i++) {
     lines.push({ number: i, content: allLines[i - 1] ?? "" });

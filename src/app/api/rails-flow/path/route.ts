@@ -26,7 +26,7 @@ export async function GET(req: Request): Promise<Response> {
   if (!parsed.success) {
     return Response.json({ error: parsed.error.message }, { status: 400 });
   }
-  const path = getRailsFlowService().findPath(parsed.data.repoId, parsed.data.q, parsed.data.source, parsed.data.target);
+  const path = await getRailsFlowService().findPath(parsed.data.repoId, parsed.data.q, parsed.data.source, parsed.data.target);
   return Response.json({ path });
 }
 
@@ -35,6 +35,6 @@ export async function POST(req: Request): Promise<Response> {
   if (denied) return denied;
   const body = (await req.json().catch(() => null)) as { repoId?: string } | null;
   if (!body?.repoId) return Response.json({ error: "repoId required" }, { status: 400 });
-  getRailsFlowService().reindexRepo(body.repoId);
-  return Response.json({ status: "invalidated", repoId: body.repoId });
+  const updated = await getRailsFlowService().reindexRepo(body.repoId);
+  return Response.json({ status: "invalidated", repoId: body.repoId, revision: updated?.revision });
 }

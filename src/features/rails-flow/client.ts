@@ -73,6 +73,7 @@ export async function fetchRailsGraph(params: {
   mode: ExplorerMode;
   focus?: string;
   refresh?: boolean;
+  signal?: AbortSignal;
 }): Promise<GraphExplorePayload> {
   const search = new URLSearchParams({
     repoId: params.repoId,
@@ -81,19 +82,20 @@ export async function fetchRailsGraph(params: {
   });
   if (params.focus) search.set("focus", params.focus);
   if (params.refresh) search.set("refresh", "1");
-  return fetchJson(`/api/rails-flow/graph?${search.toString()}`);
+  return fetchJson(`/api/rails-flow/graph?${search.toString()}`, params.signal ? { signal: params.signal } : undefined);
 }
 
 export async function fetchRailsSource(
   repoId: string,
   file: string,
   startLine?: number,
-  endLine?: number
+  endLine?: number,
+  signal?: AbortSignal
 ): Promise<SourcePayload> {
   const search = new URLSearchParams({ repoId, file });
   if (startLine) search.set("startLine", String(startLine));
   if (endLine) search.set("endLine", String(endLine));
-  return fetchJson(`/api/rails-flow/source?${search.toString()}`);
+  return fetchJson(`/api/rails-flow/source?${search.toString()}`, signal ? { signal } : undefined);
 }
 
 export async function reindexRailsRepo(repoId: string): Promise<void> {
