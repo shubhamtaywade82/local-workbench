@@ -16,7 +16,7 @@ permissions:
 jobs:
   node-ci:
     name: Workbench CI
-    uses: shubhamtaywade82/engineering-workflows/.github/workflows/node-ci.yml@6253bbd1fed25b7ee3dac32fe887d2779090891a
+    uses: shubhamtaywade82/engineering-workflows/.github/workflows/node-ci.yml@27970bd5c1529ae41b57de86337ed4b0aacb96e0
     with:
       node-versions: '["24"]'
       package-manager: bun
