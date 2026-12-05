@@ -1,0 +1,76 @@
+# CI Agent policy manifest for local-workbench (Next.js / React / Bun workbench).
+version: 1
+enabled: true
+
+project:
+  name: local-workbench
+  type: node-typescript
+  monorepo: false
+
+toolchain:
+  adapter: node-bun
+  commands:
+    install: bun install --frozen-lockfile
+    verify:
+      - bun run lint
+      - bun x tsc --noEmit
+      - bun test src
+    lint: bun run lint
+
+modes:
+  review:
+    enabled: true
+    autonomy: comment
+    maxChunks: 6
+    maxInputTokens: 30000
+    skipLabel: no-ai-review
+    requireGreenChecks: true
+    selfChecks:
+      - advisory review (Ollama Cloud)
+  fix:
+    enabled: true
+    autonomy: draft-pr
+    optInLabel: nemesis:autofix
+    maxAttempts: 2
+    maxFiles: 5
+    maxFileBytes: 60000
+    minConfidence: medium
+  scan:
+    enabled: true
+    schedule: weekly
+    autonomy: issue
+
+policy:
+  autoMerge: false
+  requireHumanApproval: true
+  allowPaths:
+    - src/**
+    - tests/**
+    - scripts/**
+    - prisma/**
+  denyPaths:
+    - .github/**
+    - "**/*.lock"
+    - "**/bun.lock"
+    - "**/package-lock.json"
+    - "**/.env*"
+    - "**/*secret*"
+    - "**/credentials*"
+
+dataPolicy:
+  classification: public
+  sendSourceToCloud: true
+  redactPaths:
+    - "**/.env*"
+    - "**/*secret*"
+    - "**/credentials*"
+
+llm:
+  provider: ollama-cloud
+  hostEnv: OLLAMA_HOST
+  apiKeyEnv: OLLAMA_API_KEY
+  modelEnv: OLLAMA_MODEL
+
+audit:
+  format: jsonl
+  uploadArtifact: true

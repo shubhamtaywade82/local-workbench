@@ -1,5 +1,6 @@
 schemaVersion: 1
 name: local-workbench
+kind: workbench
 stack:
   - nextjs
   - react-typescript
@@ -13,3 +14,5 @@ commands:
     - ['bun', 'x', 'tsc', '--noEmit']
   build:
     - ['env', 'NEXT_TELEMETRY_DISABLED=1', 'bun', 'run', 'build']
+release:
+  channel: internal
