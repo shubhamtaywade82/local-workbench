@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  node-ci:
+    name: Workbench CI
+    uses: shubhamtaywade82/engineering-workflows/.github/workflows/node-ci.yml@6253bbd1fed25b7ee3dac32fe887d2779090891a
+    with:
+      node-versions: '["24"]'
+      package-manager: bun
+      bun-version: "1.4.4"
+      verify-command: bun run db:generate && bun run lint && bun x tsc --noEmit && bun test src && NEXT_TELEMETRY_DISABLED=1 bun run build
